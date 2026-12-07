@@ -587,6 +587,26 @@ Par ailleurs, le voyageur doit pouvoir accéder aux autres logements si les prem
 ![Chargement progressif de la liste des logements](./docs/listings2_screenshot.png)
 __Fig.4__ : Chargement progressif (à la demande) de la liste des logements.
 
+|                 | cpu (Wh)                   | mem (Wh)                   | disk (Wh) | network (Wh)           | screen (Wh)        | total (Wh)            |
+| --------------- | -------------------------- | -------------------------- | --------- | ---------------------- | ------------------ | --------------------- |
+| Navigateur      | ~~0,020~~<br>0,0018        | ~~0,000085~~<br>0,000049   | 0,0       | ~~0,0047~~<br>0,0021   | ~~0,088~~<br>0,069 | ~~0,11~~<br>0,073     |
+| Serveur Web     | ~~0,0000032~~<br>0,0000030 | ~~0,0000040~~<br>0,0000033 | 0,0       | 0,0020                 | 0,0                | 0,0020                |
+| Base de données | ~~0,00089~~<br>0,00073     | ~~0,000070~~<br>0,000059   | 0,0       | ~~0,0027~~<br>0,000042 | 0,0                | ~~0,0037~~<br>0,00083 |
+
+__Tab.12__ : Effet du chargement progressif (à la demande) sur la consommation énergétique, lors de la consultation de la liste des logements (valeurs barrées : mesures avant la limitation, cf. Tab.11a).
+
+La limitation du nombre de logements, associée à la sélection des seuls champs affichés, a l'effet attendu (cf. Tab.12) : la consommation totale passe de 118,9 à 76,0 mWh (−36 %), dont environ 91 % pour l'écran. La consultation de la liste consomme désormais presque aussi peu que celle d'un logement (74,0 mWh).
+
+- **Le CPU du navigateur** consomme 91 % de moins, car la page affiche 25 logements au lieu de 250.
+- **L'écran** consomme 22 % de moins : la page étant plus courte, le scénario la fait vraisemblablement défiler plus vite jusqu'en bas.
+- **Le réseau** est moins sollicité : le navigateur échange 402 ko au lieu de 926 ko (−57 %), dont seulement 8 ko avec la base de données. Le reste provient des fichiers de l'application, toujours non compressés.
+
+On pourrait objecter qu'un voyageur souhaitant afficher tous les logements effectuerait davantage de requêtes qu'auparavant. Dans notre échantillon, 9 clics suffiraient pour afficher les 250 logements, mais il en faudrait 39 pour une destination de 1 000 logements. Ce scénario d'utilisation est peu probable, d'autant plus que les logements les plus proches d'un arrêt sont affichés en premier et que le voyageur peut filtrer par ville.
+
+Pour résumer, le passage à l'échelle de 25 à 250 logements avait nettement alourdi la page de la liste (cf. Tab.8). Par des techniques simples de base de données (sélection du document pertinent, projection des champs nécessaires et pagination des résultats), la consommation a été réduite, depuis les premières mesures à 250 logements (cf. Tab.9), de 41 % pour la liste (de 129,9 à 76,0 mWh) et de 7 % pour un logement (de 79,1 à 74,0 mWh). Le nombre de logements chargés à chaque requête ne dépendant plus du nombre d'annonces, la consommation devrait rester à peu près constante lorsque le service grandira.
+
+L'enjeu des prochaines améliorations de l'application sera de conserver cette sobriété.
+
 ## Conclusion
 
 Airbnb facilite les échanges entre voyageurs et hébergeurs et contribue à valoriser les logements existants. Cependant, il peut aussi encourager davantage de déplacements touristiques et donc augmenter son impact environnemental.
