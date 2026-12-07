@@ -1,6 +1,25 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { DB } from './database'
+
+const CITIES = ['Bordeaux', 'Lille', 'Lyon', 'Marseille', 'Nantes', 'Paris', 'Strasbourg', 'Troyes']
+const LIMIT = 25
+
+
+function findListings(city, bookmark) {
+  const everywhere = city === 'Toutes'
+  return fetch(`${DB}/_find`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      selector: { ...(!everywhere && { city }), transit_distance: { $gt: null } },
+      sort: everywhere ? [{ transit_distance: 'asc' }] : [{ city: 'asc' }, { transit_distance: 'asc' }],
+      fields: ['_id', 'city', 'type', 'title', 'host', 'price', 'capacity', 'rating', 'transit_distance'],
+      limit: LIMIT,
+      bookmark
+    })
+  }).then(r => r.json())
+}
 
 function Stars({ rating }) {
   const full = Math.round(rating)
@@ -36,31 +55,46 @@ function ListingCard({ _id, city, type, title, host, price, capacity, rating, tr
 }
 
 function Listings() {
-  const [listings, setListings] = useState([])
   const [city, setCity] = useState('Toutes')
+  const [listings, setListings] = useState([])
+  const [bookmark, setBookmark] = useState()
+  const [hasMore, setHasMore] = useState(false)
+  const currentCity = useRef(city)
+
+  function load(from) {
+    findListings(city, from).then(data => {
+      if (currentCity.current !== city) return 
+      setListings(previous => from ? [...previous, ...data.docs] : data.docs)
+      setBookmark(data.bookmark)
+      setHasMore(data.docs.length === LIMIT)
+    })
+  }
 
   useEffect(() => {
-    fetch(`${DB}/_all_docs?include_docs=true`)
-      .then(r => r.json())
-      .then(data => setListings(data.rows.map(row => row.doc).filter(doc => doc.docType === 'listing')))
-  }, [])
+    currentCity.current = city
+    setHasMore(false)
+    load()
+  }, [city])
 
-  const cities = ['Toutes', ...new Set(listings.map(l => l.city)).values()]
-  const filtered = city === 'Toutes' ? listings : listings.filter(l => l.city === city)
+  function loadMore() {
+    setHasMore(false) 
+    load(bookmark)
+  }
 
   return (
     <main className="container">
-      <h2>Logements disponibles <small>({filtered.length} résultats)</small></h2>
+      <h2>Logements disponibles <small>({listings.length} affichés, les plus proches des transports)</small></h2>
       <div className="city-filters">
-        {cities.map(c => (
+        {['Toutes', ...CITIES].map(c => (
           <button key={c} className={city === c ? 'active' : ''} onClick={() => setCity(c)}>
             {c}
           </button>
         ))}
       </div>
       <div className="listings-grid">
-        {filtered.map(l => <ListingCard key={l._id} {...l} />)}
+        {listings.map(l => <ListingCard key={l._id} {...l} />)}
       </div>
+      {hasMore && <button className="load-more" onClick={loadMore}>Voir plus de logements</button>}
     </main>
   )
 }

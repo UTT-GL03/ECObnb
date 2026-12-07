@@ -1,0 +1,10 @@
+{
+  "index": {
+    "fields": [
+      {"city": "asc"},
+      {"transit_distance": "asc"}
+    ]
+  },
+  "name": "by_city_and_transit",
+  "type": "json"
+}

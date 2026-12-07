@@ -40,9 +40,28 @@ services:
         put backend:5984/_users
         put backend:5984/_node/nonode@nohost/_config/chttpd/enable_cors --data '"true"'
         put backend:5984/_node/nonode@nohost/_config/cors/origins --data '"*"'
-        put backend:5984/_node/nonode@nohost/_config/cors/methods --data '"GET, HEAD"'
+        put backend:5984/_node/nonode@nohost/_config/cors/methods --data '"GET, HEAD, POST"'
         put backend:5984/_node/nonode@nohost/_config/cors/headers --data '"accept, content-type, origin, referer"'
         put backend:5984/ecobnb
         put backend:5984/ecobnb/_security --data '{"members":{"roles":[]},"admins":{"roles":["_admin"]}}'
         put backend:5984/ecobnb/_design/security --data '{"validate_doc_update": "function(newDoc, oldDoc, userCtx) { if (userCtx.roles.indexOf(\"_admin\") === -1) throw({forbidden: \"Read only\"}); }"}'
         request --fail -X POST backend:5984/ecobnb/_bulk_docs --data @/sample_data.json -o /dev/null -w "Samples sent: HTTP %{http_code}\n"
+
+  index:
+    image: curlimages/curl
+    depends_on:
+      accessible_backend:
+        condition: service_completed_successfully
+    environment:
+      - COUCHDB_USER
+      - COUCHDB_PASSWORD
+    volumes:
+      - ./backend/by_city_and_transit.json:/by_city_and_transit.json:ro
+      - ./backend/by_transit.json:/by_transit.json:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        for file in /by_city_and_transit.json /by_transit.json; do
+          curl --fail --silent --show-error -X POST backend:5984/ecobnb/_index -u "$$COUCHDB_USER:$$COUCHDB_PASSWORD" -H "Content-Type: application/json" --data @$$file
+        done
