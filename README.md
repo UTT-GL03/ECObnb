@@ -527,6 +527,46 @@ La consultation de la liste consomme environ 130 mWh et celle d'un logement 79 m
 - **Pour la liste**, le deuxième poste est le CPU du navigateur (0,029 Wh, soit environ 22 % du total), 24 fois plus que pour un logement. La page affiche en effet les 250 logements à la fois.
 - **Pour un logement**, le deuxième poste est le réseau (environ 12 % du total, navigateur et serveur Web confondus). La quantité de données échangées est la même que pour la liste (958 ko), car la page télécharge le fichier de données complet pour n'afficher qu'un seul logement.
 
+### Impact de l'introduction d'une base de données
+
+Afin de réduire la quantité de données transférées, nous stockons désormais les données de l'application dans une base de données (*CouchDB*). Cette évolution nous permet, lors de l'affichage d'un logement, de charger un seul logement plutôt que 250.
+
+|                 | cpu (s)                  | screen (s)       | mem (B)                | disk (B) | network (B)            |
+| --------------- | ------------------------ | ---------------- | ---------------------- | -------- | ---------------------- |
+| Navigateur      | ~~0,0959~~<br>0,0961     | ~~17,5~~<br>17,6 | ~~1,29e+8~~<br>1,26e+8 | 0,00     | ~~9,58e+5~~<br>3,97e+5 |
+| Serveur Web     | ~~0,000302~~<br>0,000162 | 0,00             | ~~6,63e+6~~<br>6,19e+6 | 0,00     | ~~9,58e+5~~<br>3,93e+5 |
+| Base de données | ~~0~~<br>0,0387          | 0,00             | ~~0~~<br>1,03e+8       | 0,00     | ~~0~~<br>4,50e+3       |
+
+__Tab.10__ : Effet de l'introduction d'une base de données sur l'utilisation des ressources, lors de la consultation d'un logement (valeurs barrées : mesures avant l'introduction de la base de données).
+
+Pour la consultation d'un logement (cf. Tab.10), nous observons :
+
+- une réduction de 59 % de la quantité de données échangées par le navigateur (de 958 à 397 ko),
+- une charge du CPU et une utilisation de la mémoire vive quasiment inchangées dans le navigateur,
+- très peu de données échangées par la base de données (4,5 ko), mais une consommation importante de mémoire vive (103 Mo, soit environ 17 fois celle du serveur Web).
+
+Les données du logement ne représentent plus qu'environ 1 % des échanges. Le reste (393 ko) provient du serveur Web, c'est-à-dire des fichiers de l'application elle-même (HTML, CSS et JavaScript), qui ne sont pas compressés.
+
+| (a)             | cpu (Wh)                   | mem (Wh)                   | disk (Wh) | network (Wh)         | screen (Wh)        | total (Wh)           |
+| --------------- | -------------------------- | -------------------------- | --------- | -------------------- | ------------------ | -------------------- |
+| Navigateur      | ~~0,029~~<br>0,020         | ~~0,000086~~<br>0,000085   | 0,0       | ~~0,0049~~<br>0,0047 | ~~0,091~~<br>0,088 | ~~0,13~~<br>0,11     |
+| Serveur Web     | ~~0,0000056~~<br>0,0000032 | ~~0,0000044~~<br>0,0000040 | 0,0       | ~~0,0049~~<br>0,0020 | 0,0                | ~~0,0049~~<br>0,0020 |
+| Base de données | ~~0~~<br>0,00089           | ~~0~~<br>0,000070          | 0,0       | ~~0~~<br>0,0027      | 0,0                | ~~0~~<br>0,0037      |
+
+| (b)             | cpu (Wh)                   | mem (Wh)                   | disk (Wh) | network (Wh)         | screen (Wh)        | total (Wh)           |
+| --------------- | -------------------------- | -------------------------- | --------- | -------------------- | ------------------ | -------------------- |
+| Navigateur      | 0,0012                     | ~~0,000049~~<br>0,000048   | 0,0       | ~~0,0049~~<br>0,0020 | ~~0,068~~<br>0,069 | ~~0,074~~<br>0,072   |
+| Serveur Web     | ~~0,0000053~~<br>0,0000028 | ~~0,0000034~~<br>0,0000032 | 0,0       | ~~0,0049~~<br>0,0020 | 0,0                | ~~0,0049~~<br>0,0020 |
+| Base de données | ~~0~~<br>0,00068           | ~~0~~<br>0,000054          | 0,0       | ~~0~~<br>0,000023    | 0,0                | ~~0~~<br>0,00075     |
+
+__Tab.11__ : Effet de l'introduction d'une base de données sur la consommation énergétique, lors de la consultation de la liste des logements (premier tableau) et d'un logement (second tableau).
+
+Pour la consultation d'un logement (cf. Tab.11b), la consommation totale passe de 79,1 à 74,7 mWh (−6 %). Ce gain paraît modeste, car l'écran représente désormais environ 92 % du total. Hors écran, la consommation est presque divisée par deux (d'environ 11 à 6 mWh), même en comptant celle de la base de données.
+
+Pour la consultation de la liste (cf. Tab.11a), par contre, la base de données a surtout déplacé une partie de la consommation du réseau du serveur Web vers la base de données. Le navigateur échange presque autant de données qu'avant (926 ko au lieu de 958 ko), car la page charge toujours les 250 logements complets, avec leurs descriptions et leurs avis. La consommation totale passe de 129,9 à 118,9 mWh (−8 %), mais cette baisse vient principalement du CPU du navigateur. Comme la page affiche toujours autant de logements et que l'échantillon est généré aléatoirement à chaque exécution, nous ne pouvons pas l'attribuer avec certitude à la base de données.
+
+Pour réduire la consommation de la liste, nous devons maintenant diminuer la quantité de données chargées par cette page : ne demander à la base de données que les champs affichés, filtrer par ville et limiter le nombre de résultats. La compression des fichiers par le serveur Web réduirait en outre les échanges sur toutes les pages.
+
 ## Conclusion
 
 Airbnb facilite les échanges entre voyageurs et hébergeurs et contribue à valoriser les logements existants. Cependant, il peut aussi encourager davantage de déplacements touristiques et donc augmenter son impact environnemental.
