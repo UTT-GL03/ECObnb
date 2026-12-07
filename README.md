@@ -510,19 +510,22 @@ Le logiciel [GreenFrame](https://github.com/benel/greenframe-cli/tree/post-app) 
 
 Nous avons écrit un scénario minimal pour chacun des deux types de page du prototype : [consulter la liste des logements](./scenarios/consult_listings.js) (`/`) et [consulter un logement](./scenarios/consult_listing.js) (`/0`). Chaque scénario charge la page, attend 10 s (temps de lecture), fait défiler la page jusqu'en bas puis attend 7 s. Les scénarios, l'URI de l'application et les conteneurs mesurés (`ecobnb-static_hosting-1`, le serveur nginx, et `ecobnb-backend-1`, la base de données CouchDB) sont déclarés dans le [fichier de configuration de GreenFrame](./.greenframe.yml). La mesure est lancée automatiquement à chaque version poussée (tâche `measure_greenframe` du [script d'intégration continue](./.github/workflows/test.yml)), et son résultat est publié comme artefact `GreenFrame` de l'exécution.
 
-| (a)         | cpu (Wh) | mem (Wh) | disk (Wh) | network (Wh) | screen (Wh) | total (Wh) |
-| ----------- | -------- | -------- | --------- | ------------ | ----------- | ---------- |
-| Navigateur  |          |          |           |              |             |            |
-| Serveur Web |          |          |           |              |             |            |
+| (a)         | cpu (Wh)  | mem (Wh)  | disk (Wh) | network (Wh) | screen (Wh) | total (Wh) |
+| ----------- | --------- | --------- | --------- | ------------ | ----------- | ---------- |
+| Navigateur  | 0,029     | 0,000086  | 0,0       | 0,0049       | 0,091       | 0,13       |
+| Serveur Web | 0,0000056 | 0,0000044 | 0,0       | 0,0049       | 0,0         | 0,0049     |
 
-| (b)         | cpu (Wh) | mem (Wh) | disk (Wh) | network (Wh) | screen (Wh) | total (Wh) |
-| ----------- | -------- | -------- | --------- | ------------ | ----------- | ---------- |
-| Navigateur  |          |          |           |              |             |            |
-| Serveur Web |          |          |           |              |             |            |
+| (b)         | cpu (Wh)  | mem (Wh)  | disk (Wh) | network (Wh) | screen (Wh) | total (Wh) |
+| ----------- | --------- | --------- | --------- | ------------ | ----------- | ---------- |
+| Navigateur  | 0,0012    | 0,000049  | 0,0       | 0,0049       | 0,068       | 0,074      |
+| Serveur Web | 0,0000053 | 0,0000034 | 0,0       | 0,0049       | 0,0         | 0,0049     |
 
-__Tab.9__ : Estimation de la consommation énergétique de la consultation de la liste des logements (premier tableau) et d'un logement (second tableau).
+__Tab.9__ : Estimation de la consommation énergétique de la consultation de la liste des logements (premier tableau) et d'un logement (second tableau), avant l'introduction de la base de données (250 logements).
 
-<!-- TODO : compléter avec les valeurs de l'artefact GreenFrame et interpréter -->
+La consultation de la liste consomme environ 130 mWh et celle d'un logement 79 mWh (cf. Tab.9). Dans les deux cas, l'écran est le premier poste de consommation (environ 70 % pour la liste et 86 % pour un logement).
+
+- **Pour la liste**, le deuxième poste est le CPU du navigateur (0,029 Wh, soit environ 22 % du total), 24 fois plus que pour un logement. La page affiche en effet les 250 logements à la fois.
+- **Pour un logement**, le deuxième poste est le réseau (environ 12 % du total, navigateur et serveur Web confondus). La quantité de données échangées est la même que pour la liste (958 ko), car la page télécharge le fichier de données complet pour n'afficher qu'un seul logement.
 
 ## Conclusion
 
