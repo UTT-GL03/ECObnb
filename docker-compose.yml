@@ -10,36 +10,39 @@ services:
     ports:
       - 80:80
 
-  database:
-    image: couchdb
+  backend:
+    image: couchdb:3
     environment:
-      - COUCHDB_USER=${COUCHDB_USER}
-      - COUCHDB_PASSWORD=${COUCHDB_PASSWORD}
-    volumes:
-      - ./settings/couchdb.ini:/opt/couchdb/etc/local.d/ecobnb.ini
+      - COUCHDB_USER
+      - COUCHDB_PASSWORD
     ports:
       - 5984:5984
     healthcheck:
-      test: curl --fail --silent http://localhost:5984/_up
-      interval: 2s
-      retries: 30
+      test: curl -f http://localhost:5984/_up || exit 1
+      start_period: 10s
+      start_interval: 2s
 
-  database_init:
+  accessible_backend:
     image: curlimages/curl
     depends_on:
-      database:
+      backend:
         condition: service_healthy
     environment:
-      - DB=http://${COUCHDB_USER}:${COUCHDB_PASSWORD}@database:5984/ecobnb
+      - COUCHDB_USER
+      - COUCHDB_PASSWORD
     volumes:
       - ./frontend/dist/sample_data.json:/sample_data.json:ro
-    entrypoint: /bin/sh
+    entrypoint: ["/bin/sh", "-c"]
     command:
-      - -c
       - |
-        curl --silent -X PUT $$DB
-        curl --fail --silent -X PUT $$DB/_security -H "Content-Type: application/json" \
-          -d '{"admins": {"roles": ["_admin"]}, "members": {"roles": []}}'
-        curl --silent -X PUT $$DB/_design/security -H "Content-Type: application/json"           -d '{"validate_doc_update": "function(newDoc, oldDoc, userCtx) { if (userCtx.roles.indexOf(\"_admin\") === -1) throw({forbidden: \"Read only\"}); }"}'
-        curl --fail --silent -X POST $$DB/_bulk_docs -H "Content-Type: application/json" \
-          -d @/sample_data.json -o /dev/null -w "Samples sent: HTTP %{http_code}\n"
+        request() { curl --silent --show-error -u "$$COUCHDB_USER:$$COUCHDB_PASSWORD" -H "Content-Type: application/json" "$$@"; }
+        put() { request -X PUT "$$@"; }
+        put backend:5984/_users
+        put backend:5984/_node/nonode@nohost/_config/chttpd/enable_cors --data '"true"'
+        put backend:5984/_node/nonode@nohost/_config/cors/origins --data '"*"'
+        put backend:5984/_node/nonode@nohost/_config/cors/methods --data '"GET, HEAD"'
+        put backend:5984/_node/nonode@nohost/_config/cors/headers --data '"accept, content-type, origin, referer"'
+        put backend:5984/ecobnb
+        put backend:5984/ecobnb/_security --data '{"members":{"roles":[]},"admins":{"roles":["_admin"]}}'
+        put backend:5984/ecobnb/_design/security --data '{"validate_doc_update": "function(newDoc, oldDoc, userCtx) { if (userCtx.roles.indexOf(\"_admin\") === -1) throw({forbidden: \"Read only\"}); }"}'
+        request --fail -X POST backend:5984/ecobnb/_bulk_docs --data @/sample_data.json -o /dev/null -w "Samples sent: HTTP %{http_code}\n"
