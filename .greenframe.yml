@@ -7,3 +7,4 @@ scenarios:
     path: ./scenarios/consult_listing.js
 containers:
   - ecobnb-static_hosting-1
+  - ecobnb-database-1
