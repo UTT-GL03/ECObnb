@@ -567,6 +567,21 @@ Pour la consultation de la liste (cf. Tab.11a), par contre, la base de données 
 
 Pour réduire la consommation de la liste, nous devons maintenant diminuer la quantité de données chargées par cette page : ne demander à la base de données que les champs affichés, filtrer par ville et limiter le nombre de résultats. La compression des fichiers par le serveur Web réduirait en outre les échanges sur toutes les pages.
 
+### Stratégie de limitation du nombre d'éléments affichés
+
+Avant le passage à l'échelle, la page de la liste chargeait 25 logements, conformément à la maquette (20 à 30 logements). Elle en charge désormais 250, toutes villes confondues, alors que le voyageur de notre scénario prioritaire ne cherche un logement que dans une seule destination.
+
+Dès lors, deux stratégies peuvent être envisagées pour revenir à un nombre de logements équivalent :
+
+- donner accès à tous les logements de la destination choisie (soit environ 31 logements par ville dans notre échantillon de 250 logements répartis sur 8 villes),
+- donner accès aux `n` logements de la destination choisie les plus proches d'un arrêt de transport en commun (où `n` serait le nombre de logements chargés initialement, soit 25), les suivants n'étant chargés qu'à la demande du voyageur.
+
+La première stratégie nécessite d'indexer préalablement les logements en fonction de leur ville (`city`), la seconde en fonction de leur ville puis de leur distance à l'arrêt le plus proche (`transit_distance`).
+
+Nous choisirons la seconde stratégie. Avec la première, le nombre de logements chargés continuerait d'augmenter avec le succès du service : avec 2 000 annonces dans une ou deux villes dès la phase de lancement (cf. Tab.6), une seule destination en compterait 1 000 ou plus. Avec la seconde, il reste limité à 25 quel que soit le nombre d'annonces. De plus, ce critère de tri met en avant les logements qui permettent de se déplacer sans voiture, ce qui est l'objectif de notre service.
+
+Enfin, tant que le voyageur n'a pas choisi de destination (chemin `/`), la même limite s'appliquera à l'ensemble des villes : la page affichera les 25 logements les plus proches d'un arrêt, ce qui nécessite un second index, sur la distance seule.
+
 ## Conclusion
 
 Airbnb facilite les échanges entre voyageurs et hébergeurs et contribue à valoriser les logements existants. Cependant, il peut aussi encourager davantage de déplacements touristiques et donc augmenter son impact environnemental.
