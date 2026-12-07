@@ -567,7 +567,7 @@ Pour la consultation de la liste (cf. Tab.11a), par contre, la base de données 
 
 Pour réduire la consommation de la liste, nous devons maintenant diminuer la quantité de données chargées par cette page : ne demander à la base de données que les champs affichés, filtrer par ville et limiter le nombre de résultats. La compression des fichiers par le serveur Web réduirait en outre les échanges sur toutes les pages.
 
-### Stratégie de limitation du nombre d'éléments affichés
+### Limitation du nombre d'éléments affichés
 
 Avant le passage à l'échelle, la page de la liste chargeait 25 logements, conformément à la maquette (20 à 30 logements). Elle en charge désormais 250, toutes villes confondues, alors que le voyageur de notre scénario prioritaire ne cherche un logement que dans une seule destination.
 
@@ -581,6 +581,11 @@ La première stratégie nécessite d'indexer préalablement les logements en fon
 Nous choisirons la seconde stratégie. Avec la première, le nombre de logements chargés continuerait d'augmenter avec le succès du service : avec 2 000 annonces dans une ou deux villes dès la phase de lancement (cf. Tab.6), une seule destination en compterait 1 000 ou plus. Avec la seconde, il reste limité à 25 quel que soit le nombre d'annonces. De plus, ce critère de tri met en avant les logements qui permettent de se déplacer sans voiture, ce qui est l'objectif de notre service.
 
 Enfin, tant que le voyageur n'a pas choisi de destination (chemin `/`), la même limite s'appliquera à l'ensemble des villes : la page affichera les 25 logements les plus proches d'un arrêt, ce qui nécessite un second index, sur la distance seule.
+
+Par ailleurs, le voyageur doit pouvoir accéder aux autres logements si les premiers ne lui conviennent pas. Par conséquent, l'application permet de charger les logements suivants, 25 par 25, à la demande du voyageur (cf. Fig.4).
+
+![Chargement progressif de la liste des logements](./docs/listings2_screenshot.png)
+__Fig.4__ : Chargement progressif (à la demande) de la liste des logements.
 
 ## Conclusion
 
