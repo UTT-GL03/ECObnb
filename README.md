@@ -607,6 +607,40 @@ Pour résumer, le passage à l'échelle de 25 à 250 logements avait nettement a
 
 L'enjeu des prochaines améliorations de l'application sera de conserver cette sobriété.
 
+## Améliorations
+
+### Première amélioration : compression des fichiers de l'application (gzip)
+
+Les mesures précédentes ont montré que, sur chacune des deux pages, la quasi-totalité des données échangées par le navigateur (environ 393 ko) provenait du serveur Web, c'est-à-dire des fichiers de l'application elle-même (HTML, CSS et JavaScript), transmis sans compression (cf. Tab.10 et Tab.12).
+
+Nous avons donc activé la compression *gzip* dans la [configuration du serveur Web](./settings/nginx.conf) (*nginx*), pour les fichiers textuels (HTML, CSS, JavaScript, JSON et SVG) de plus de 1 ko. Cette amélioration ne modifie en rien l'usage de l'application, mais réduit la quantité de données transférées, pour toutes les pages.
+
+| Fichier       | Taille sans compression | Taille avec gzip | Réduction |
+| ------------- | ----------------------- | ---------------- | --------- |
+| JavaScript    | 272 ko                  | 86 ko            | −68 %     |
+| CSS           | 89 ko                   | 12 ko            | −86 %     |
+| **Total**     | **361 ko**              | **99 ko**        | **−73 %** |
+
+__Tab.13__ : Taille des fichiers de l'application transférés par le serveur Web, avant et après l'activation de la compression gzip (le fichier HTML, inférieur à 1 ko, n'est pas compressé).
+
+| (a)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
+| --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
+| Navigateur      | ~~0,0018~~<br>…         | ~~0,000049~~<br>…        | 0,0       | ~~0,0021~~<br>…       | ~~0,069~~<br>…      | ~~0,073~~<br>…        |
+| Serveur Web     | ~~0,0000030~~<br>…      | ~~0,0000033~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
+| Base de données | ~~0,00073~~<br>…        | ~~0,000059~~<br>…        | 0,0       | ~~0,000042~~<br>…     | 0,0                 | ~~0,00083~~<br>…      |
+
+| (b)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
+| --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
+| Navigateur      | ~~0,0012~~<br>…         | ~~0,000048~~<br>…        | 0,0       | ~~0,0020~~<br>…       | ~~0,069~~<br>…      | ~~0,072~~<br>…        |
+| Serveur Web     | ~~0,0000028~~<br>…      | ~~0,0000032~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
+| Base de données | ~~0,00068~~<br>…        | ~~0,000054~~<br>…        | 0,0       | ~~0,000023~~<br>…     | 0,0                 | ~~0,00075~~<br>…      |
+
+__Tab.14__ : Effet de la compression gzip sur la consommation énergétique, lors de la consultation de la liste des logements (premier tableau) et d'un logement (second tableau) (valeurs barrées : mesures avant la compression, cf. Tab.12 et Tab.11b).
+
+<!-- TODO : compléter Tab.14 et l'analyse ci-dessous avec les valeurs du rapport GreenFrame. -->
+
+Analyse : …
+
 ## Conclusion
 
 Airbnb facilite les échanges entre voyageurs et hébergeurs et contribue à valoriser les logements existants. Cependant, il peut aussi encourager davantage de déplacements touristiques et donc augmenter son impact environnemental.
