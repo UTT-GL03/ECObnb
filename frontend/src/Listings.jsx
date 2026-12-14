@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { DB } from './database'
+import ListingsMap from './ListingsMap'
 
 const CITIES = ['Bordeaux', 'Lille', 'Lyon', 'Marseille', 'Nantes', 'Paris', 'Strasbourg', 'Troyes']
 const LIMIT = 25
@@ -91,6 +92,7 @@ function Listings() {
           </button>
         ))}
       </div>
+      <ListingsMap listings={listings} />
       <div className="listings-grid">
         {listings.map(l => <ListingCard key={l._id} {...l} />)}
       </div>

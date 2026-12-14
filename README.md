@@ -607,6 +607,54 @@ Pour résumer, le passage à l'échelle de 25 à 250 logements avait nettement a
 
 L'enjeu des prochaines améliorations de l'application sera de conserver cette sobriété.
 
+## Améliorations
+
+### Troisième amélioration (rejetée) : carte des logements
+
+Une fonctionnalité souvent attendue sur un service de location est une carte interactive des logements. Nous l'avons prototypée afin de vérifier si elle valait son coût écologique : la page de la liste affiche une carte des logements affichés, et la page d'un logement une carte centrée sur celui-ci (cf. [ListingsMap.jsx](./frontend/src/ListingsMap.jsx)).
+
+Nous avons utilisé la solution la plus courante et la plus légère : la bibliothèque [Leaflet](https://leafletjs.com/) et les tuiles (images de fond de carte) d'[OpenStreetMap](https://www.openstreetmap.org/). Nos données ne contenant pas de coordonnées GPS, chaque logement est placé autour du centre de sa ville.
+
+Avant même toute mesure, cette fonctionnalité alourdit l'application :
+
+| Fichier    | Sans carte | Avec carte | Augmentation |
+| ---------- | ---------- | ---------- | ------------ |
+| JavaScript | 271,8 ko   | 422,1 ko   | +55 %        |
+| CSS        | 88,8 ko    | 104,0 ko   | +17 %        |
+
+__Tab.16__ : Taille des fichiers de l'application (non compressés) avec et sans la carte des logements.
+
+À ces fichiers s'ajoutent les tuiles de la carte, des images téléchargées depuis les serveurs d'OpenStreetMap à chaque affichage et à chaque déplacement ou zoom de la carte.
+
+| (a)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
+| --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
+| Navigateur      | ~~0,0018~~<br>…         | ~~0,000049~~<br>…        | 0,0       | ~~0,0021~~<br>…       | ~~0,069~~<br>…      | ~~0,073~~<br>…        |
+| Serveur Web     | ~~0,0000030~~<br>…      | ~~0,0000033~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
+| Base de données | ~~0,00073~~<br>…        | ~~0,000059~~<br>…        | 0,0       | ~~0,000042~~<br>…     | 0,0                 | ~~0,00083~~<br>…      |
+
+| (b)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
+| --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
+| Navigateur      | ~~0,0012~~<br>…         | ~~0,000048~~<br>…        | 0,0       | ~~0,0020~~<br>…       | ~~0,069~~<br>…      | ~~0,072~~<br>…        |
+| Serveur Web     | ~~0,0000028~~<br>…      | ~~0,0000032~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
+| Base de données | ~~0,00068~~<br>…        | ~~0,000054~~<br>…        | 0,0       | ~~0,000023~~<br>…     | 0,0                 | ~~0,00075~~<br>…      |
+
+__Tab.17__ : Effet de l'ajout d'une carte des logements sur la consommation énergétique, lors de la consultation de la liste des logements (premier tableau) et d'un logement (second tableau) (valeurs barrées : mesures sans la carte, cf. Tab.12 et Tab.11b).
+
+<!-- TODO : compléter Tab.17 et la première partie de l'analyse avec les valeurs du rapport GreenFrame. -->
+
+Analyse des mesures : …
+
+Au-delà des mesures, plusieurs raisons nous conduisent à ne pas retenir cette fonctionnalité :
+
+- **Une partie de son coût échappe à la mesure.** GreenFrame ne mesure que les conteneurs de notre architecture : la consommation des serveurs d'OpenStreetMap, qui fabriquent et envoient les tuiles, n'est pas comptée. Le coût réel est donc supérieur à celui mesuré.
+- **Son coût augmente avec l'usage.** Chaque déplacement ou zoom sur la carte télécharge de nouvelles tuiles. Or nos scénarios ne font que charger et faire défiler la page : un voyageur qui explore la carte consommerait bien davantage.
+- **Elle n'apporte presque rien au voyageur de notre scénario prioritaire.** Son critère de choix est la proximité d'un arrêt de transport en commun. Cette information est déjà donnée, de manière plus précise, par la distance affichée sur chaque logement, et les logements sont déjà triés selon ce critère. La carte n'indique ni les arrêts ni les lignes de transport.
+- **Elle allonge la page et incite à « flâner ».** La carte repousse les logements plus bas dans la page, et une carte interactive invite à explorer plutôt qu'à choisir : le temps passé devant l'écran, premier poste de consommation (environ 92 % du total), risque d'augmenter.
+- **Elle crée une dépendance à un service tiers.** Chaque affichage envoie l'adresse IP du voyageur aux serveurs d'OpenStreetMap, dont la politique d'utilisation limite par ailleurs l'usage intensif des tuiles. Un service en production devrait héberger ses propres tuiles, avec un coût d'infrastructure supplémentaire.
+- **Elle exigerait de nouvelles données.** Une carte utile nécessiterait de stocker la position de chaque logement (et des arrêts), ce qui alourdirait la base et les échanges.
+
+En conclusion, la carte augmente l'impact écologique de l'application sans améliorer significativement sa qualité d'usage pour notre scénario. Elle ne respecte donc pas l'objectif de cette étape (« améliorer la qualité d'usage sans augmenter significativement l'impact écologique ») et n'est pas intégrée à la version finale. Si le besoin de situer un logement se confirmait, une alternative sobre serait d'afficher l'adresse ou le nom de l'arrêt le plus proche, ou un simple lien vers un service de cartographie, chargé uniquement à la demande du voyageur.
+
 ## Conclusion
 
 Airbnb facilite les échanges entre voyageurs et hébergeurs et contribue à valoriser les logements existants. Cependant, il peut aussi encourager davantage de déplacements touristiques et donc augmenter son impact environnemental.

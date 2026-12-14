@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router'
 import { DB } from './database'
+import ListingsMap from './ListingsMap'
 import dayjs from 'dayjs'
 import 'dayjs/locale/fr'
 
@@ -106,6 +107,8 @@ function Listing() {
             <small>par nuit</small>
           </div>
         </div>
+
+        <ListingsMap listings={[listing]} zoom={14} />
 
         {description.split('\n\n').map((para, i) => <p key={i}>{para}</p>)}
 
