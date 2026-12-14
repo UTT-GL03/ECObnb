@@ -628,21 +628,26 @@ __Tab.16__ : Taille des fichiers de l'application (non compressés) avec et sans
 
 | (a)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
 | --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
-| Navigateur      | ~~0,0018~~<br>…         | ~~0,000049~~<br>…        | 0,0       | ~~0,0021~~<br>…       | ~~0,069~~<br>…      | ~~0,073~~<br>…        |
-| Serveur Web     | ~~0,0000030~~<br>…      | ~~0,0000033~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
-| Base de données | ~~0,00073~~<br>…        | ~~0,000059~~<br>…        | 0,0       | ~~0,000042~~<br>…     | 0,0                 | ~~0,00083~~<br>…      |
+| Navigateur      | ~~0,0018~~<br>0,0030        | ~~0,000049~~<br>0,000061   | 0,0       | ~~0,0021~~<br>0,0057     | 0,069              | ~~0,073~~<br>0,078     |
+| Serveur Web     | ~~0,0000030~~<br>0,0000035  | 0,0000033                  | 0,0       | ~~0,0020~~<br>0,0029     | 0,0                | ~~0,0020~~<br>0,0029   |
+| Base de données | ~~0,00073~~<br>0,00061      | ~~0,000059~~<br>0,000061   | 0,0       | ~~0,000042~~<br>0,000041 | 0,0                | ~~0,00083~~<br>0,00071 |
 
 | (b)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
 | --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
-| Navigateur      | ~~0,0012~~<br>…         | ~~0,000048~~<br>…        | 0,0       | ~~0,0020~~<br>…       | ~~0,069~~<br>…      | ~~0,072~~<br>…        |
-| Serveur Web     | ~~0,0000028~~<br>…      | ~~0,0000032~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
-| Base de données | ~~0,00068~~<br>…        | ~~0,000054~~<br>…        | 0,0       | ~~0,000023~~<br>…     | 0,0                 | ~~0,00075~~<br>…      |
+| Navigateur      | ~~0,0012~~<br>0,0024        | ~~0,000048~~<br>0,000058   | 0,0       | ~~0,0020~~<br>0,0075     | 0,069              | ~~0,072~~<br>0,079     |
+| Serveur Web     | ~~0,0000028~~<br>0,0000032  | ~~0,0000032~~<br>0,0000034 | 0,0       | ~~0,0020~~<br>0,0029     | 0,0                | ~~0,0020~~<br>0,0029   |
+| Base de données | ~~0,00068~~<br>0,00065      | ~~0,000054~~<br>0,000059   | 0,0       | ~~0,000023~~<br>0,000022 | 0,0                | ~~0,00075~~<br>0,00073 |
 
 __Tab.17__ : Effet de l'ajout d'une carte des logements sur la consommation énergétique, lors de la consultation de la liste des logements (premier tableau) et d'un logement (second tableau) (valeurs barrées : mesures sans la carte, cf. Tab.12 et Tab.11b).
 
-<!-- TODO : compléter Tab.17 et la première partie de l'analyse avec les valeurs du rapport GreenFrame. -->
+Les mesures confirment le coût de la carte (cf. Tab.17) :
 
-Analyse des mesures : …
+- **Le réseau** est le poste le plus touché. Le navigateur échange 1,12 Mo pour la liste (au lieu de 402 ko, soit 2,8 fois plus) et 1,47 Mo pour un logement (au lieu de 397 ko, soit 3,7 fois plus). Le serveur Web envoie 572 ko au lieu de 393 ko, à cause de la bibliothèque Leaflet. Le reste, soit environ 540 ko pour la liste et 890 ko pour un logement, correspond aux tuiles téléchargées depuis OpenStreetMap. La carte d'un logement, plus zoomée, affiche des tuiles plus détaillées, donc plus lourdes. La consommation du réseau, tous composants confondus, passe d'environ 4,1 à 8,6 mWh pour la liste et de 4,0 à 10,4 mWh pour un logement.
+- **Le CPU du navigateur** consomme 1,7 fois plus pour la liste (de 1,8 à 3,0 mWh) et 2 fois plus pour un logement (de 1,2 à 2,4 mWh), pour afficher la carte et ses tuiles.
+- **La mémoire vive du navigateur** augmente d'environ 20 % (de 129 à 157 Mo pour la liste, de 127 à 149 Mo pour un logement).
+- **L'écran** est inchangé, car le scénario dure le même temps.
+
+Au total, la consommation passe de 76,0 à 81,4 mWh pour la liste (+7 %) et de 74,0 à 83,0 mWh pour un logement (+12 %). Hors écran, elle augmente de 77 % pour la liste (de 7,0 à 12,4 mWh) et est presque multipliée par 3 pour un logement (de 5,0 à 14,0 mWh). La carte annule ainsi à elle seule plusieurs fois le gain obtenu par la compression des fichiers de l'application (première amélioration).
 
 Au-delà des mesures, plusieurs raisons nous conduisent à ne pas retenir cette fonctionnalité :
 
