@@ -641,21 +641,32 @@ Côté fichiers de l'application, ces fonctionnalités n'ajoutent que 2,4 ko au 
 
 | (a)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
 | --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
-| Navigateur      | ~~0,0018~~<br>…         | ~~0,000049~~<br>…        | 0,0       | ~~0,0021~~<br>…       | ~~0,069~~<br>…      | ~~0,073~~<br>…        |
-| Serveur Web     | ~~0,0000030~~<br>…      | ~~0,0000033~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
-| Base de données | ~~0,00073~~<br>…        | ~~0,000059~~<br>…        | 0,0       | ~~0,000042~~<br>…     | 0,0                 | ~~0,00083~~<br>…      |
+| Navigateur      | ~~0,0018~~<br>0,0017        | 0,000049                   | 0,0       | 0,0021                   | 0,069              | 0,073                  |
+| Serveur Web     | ~~0,0000030~~<br>0,0000032  | ~~0,0000033~~<br>0,0000032 | 0,0       | 0,0020                   | 0,0                | 0,0020                 |
+| Base de données | ~~0,00073~~<br>0,00039      | ~~0,000059~~<br>0,000060   | 0,0       | ~~0,000042~~<br>0,000041 | 0,0                | ~~0,00083~~<br>0,00049 |
 
 | (b)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
 | --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
-| Navigateur      | ~~0,0012~~<br>…         | ~~0,000048~~<br>…        | 0,0       | ~~0,0020~~<br>…       | ~~0,069~~<br>…      | ~~0,072~~<br>…        |
-| Serveur Web     | ~~0,0000028~~<br>…      | ~~0,0000032~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
-| Base de données | ~~0,00068~~<br>…        | ~~0,000054~~<br>…        | 0,0       | ~~0,000023~~<br>…     | 0,0                 | ~~0,00075~~<br>…      |
+| Navigateur      | ~~0,0012~~<br>0,00090       | ~~0,000048~~<br>0,000047   | 0,0       | 0,0020                   | ~~0,069~~<br>0,068 | ~~0,072~~<br>0,071     |
+| Serveur Web     | ~~0,0000028~~<br>0,0000029  | ~~0,0000032~~<br>0,0000031 | 0,0       | 0,0020                   | 0,0                | 0,0020                 |
+| Base de données | ~~0,00068~~<br>0,00042      | ~~0,000054~~<br>0,000057   | 0,0       | ~~0,000023~~<br>0,000014 | 0,0                | ~~0,00075~~<br>0,00049 |
 
 __Tab.15__ : Effet de la conservation des critères dans l'URL et des filtres supplémentaires sur la consommation énergétique, lors de la consultation de la liste des logements (premier tableau) et d'un logement (second tableau) (valeurs barrées : mesures avant l'amélioration, cf. Tab.12 et Tab.11b).
 
-<!-- TODO : compléter Tab.15 et l'analyse ci-dessous avec les valeurs du rapport GreenFrame. -->
+Sur les pages mesurées par nos scénarios (la liste sans filtre et un logement), l'amélioration n'a pas d'effet mesurable (cf. Tab.15) :
 
-Analyse : …
+- **Le réseau** est inchangé : le navigateur échange 404 ko pour la liste (au lieu de 402 ko) et 399 ko pour un logement (au lieu de 397 ko). Ces 2 ko supplémentaires correspondent au code ajouté.
+- **Le CPU et la mémoire vive** varient très peu dans le navigateur et le serveur Web. Le CPU de la base de données est plus faible (environ 0,4 mWh au lieu de 0,7), alors que la requête de ces pages n'a pas changé : cette baisse relève de la variabilité des mesures, l'échantillon étant généré aléatoirement à chaque exécution.
+- **L'écran**, qui représente toujours environ 92 % du total, est inchangé, car le scénario dure le même temps.
+
+Au total, la consommation passe de 76,0 à 75,5 mWh pour la liste (−0,6 %) et de 74,0 à 73,7 mWh pour un logement (−0,4 %). Ces écarts sont du même ordre que l'incertitude des mesures : l'amélioration est donc neutre sur ces pages.
+
+Les bénéfices de l'amélioration n'apparaissent pas dans ces scénarios, qui n'utilisent ni les filtres ni le retour à la liste. En situation réelle, ils réduisent au contraire les échanges :
+
+- au retour d'un logement, le voyageur n'a plus à choisir à nouveau sa ville, ce qui évite une requête et du temps passé devant l'écran ;
+- en filtrant par prix, capacité et type, il obtient directement des logements qui lui conviennent, au lieu de charger des pages de résultats supplémentaires (« Voir plus de logements ») et de les parcourir.
+
+Cette amélioration de la qualité d'usage se fait donc sans augmenter l'impact écologique de l'application, et devrait même le réduire, puisque le voyageur trouve plus vite un logement qui lui convient.
 
 ## Conclusion
 
