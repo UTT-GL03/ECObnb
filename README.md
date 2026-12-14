@@ -625,21 +625,29 @@ __Tab.13__ : Taille des fichiers de l'application transférés par le serveur We
 
 | (a)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
 | --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
-| Navigateur      | ~~0,0018~~<br>…         | ~~0,000049~~<br>…        | 0,0       | ~~0,0021~~<br>…       | ~~0,069~~<br>…      | ~~0,073~~<br>…        |
-| Serveur Web     | ~~0,0000030~~<br>…      | ~~0,0000033~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
-| Base de données | ~~0,00073~~<br>…        | ~~0,000059~~<br>…        | 0,0       | ~~0,000042~~<br>…     | 0,0                 | ~~0,00083~~<br>…      |
+| Navigateur      | ~~0,0018~~<br>0,0029        | ~~0,000049~~<br>0,000050   | 0,0       | ~~0,0021~~<br>0,00061 | 0,069               | 0,073                 |
+| Serveur Web     | ~~0,0000030~~<br>0,000065   | ~~0,0000033~~<br>0,0000036 | 0,0       | ~~0,0020~~<br>0,00057 | 0,0                 | ~~0,0020~~<br>0,00064 |
+| Base de données | ~~0,00073~~<br>0,00092      | ~~0,000059~~<br>0,000061   | 0,0       | ~~0,000042~~<br>0,000041 | 0,0              | ~~0,00083~~<br>0,0010 |
 
 | (b)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
 | --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
-| Navigateur      | ~~0,0012~~<br>…         | ~~0,000048~~<br>…        | 0,0       | ~~0,0020~~<br>…       | ~~0,069~~<br>…      | ~~0,072~~<br>…        |
-| Serveur Web     | ~~0,0000028~~<br>…      | ~~0,0000032~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
-| Base de données | ~~0,00068~~<br>…        | ~~0,000054~~<br>…        | 0,0       | ~~0,000023~~<br>…     | 0,0                 | ~~0,00075~~<br>…      |
+| Navigateur      | ~~0,0012~~<br>0,0015        | 0,000048                   | 0,0       | ~~0,0020~~<br>0,00058 | ~~0,069~~<br>0,068  | ~~0,072~~<br>0,070    |
+| Serveur Web     | ~~0,0000028~~<br>0,000062   | ~~0,0000032~~<br>0,0000038 | 0,0       | ~~0,0020~~<br>0,00057 | 0,0                 | ~~0,0020~~<br>0,00064 |
+| Base de données | ~~0,00068~~<br>0,00072      | ~~0,000054~~<br>0,000060   | 0,0       | ~~0,000023~~<br>0,000012 | 0,0              | ~~0,00075~~<br>0,00080 |
 
 __Tab.14__ : Effet de la compression gzip sur la consommation énergétique, lors de la consultation de la liste des logements (premier tableau) et d'un logement (second tableau) (valeurs barrées : mesures avant la compression, cf. Tab.12 et Tab.11b).
 
-<!-- TODO : compléter Tab.14 et l'analyse ci-dessous avec les valeurs du rapport GreenFrame. -->
+La compression a l'effet attendu sur le réseau (cf. Tab.14) :
 
-Analyse : …
+- **Le navigateur** n'échange plus que 119 ko pour la liste (au lieu de 402 ko, soit −70 %) et 114 ko pour un logement (au lieu de 397 ko, soit −71 %).
+- **Le serveur Web** n'envoie plus que 111 ko (au lieu de 393 ko, soit −72 %), ce qui correspond à la réduction de la taille des fichiers mesurée en Tab.13.
+- **La consommation du réseau**, tous composants confondus, passe d'environ 4,1 à 1,2 mWh pour la liste et de 4,0 à 1,2 mWh pour un logement (−70 %).
+
+En contrepartie, la compression sollicite davantage le CPU du serveur Web (de 0,003 à 0,065 mWh). Ce surcoût reste toutefois environ 45 fois plus faible que l'économie réalisée sur le réseau (environ 2,9 mWh). Le CPU du navigateur augmente aussi légèrement (décompression), mais cette variation est du même ordre que celle observée d'une mesure à l'autre, l'échantillon étant généré aléatoirement à chaque exécution.
+
+Au total, la consommation passe de 76,0 à 74,3 mWh pour la liste (−2 %) et de 74,0 à 71,4 mWh pour un logement (−3 %). Ce gain paraît modeste, car l'écran représente toujours environ 93 % du total. Hors écran, en revanche, la consommation baisse d'environ 24 % pour la liste (de 7,0 à 5,3 mWh) et de 31 % pour un logement (de 5,0 à 3,4 mWh), sans aucune modification de l'usage de l'application.
+
+Pour supprimer le surcoût de compression à chaque requête, les fichiers pourraient être compressés une seule fois, lors de la construction de l'application, puis servis tels quels par *nginx* (directive `gzip_static`).
 
 ## Conclusion
 
