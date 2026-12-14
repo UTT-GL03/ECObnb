@@ -607,6 +607,56 @@ Pour résumer, le passage à l'échelle de 25 à 250 logements avait nettement a
 
 L'enjeu des prochaines améliorations de l'application sera de conserver cette sobriété.
 
+## Améliorations
+
+### Deuxième amélioration : critères de recherche conservés dans l'URL et filtres supplémentaires
+
+Deux défauts d'usage gênaient le voyageur de notre scénario prioritaire (« Rechercher et consulter un logement ») :
+
+- **La recherche était perdue au retour d'un logement** : la ville choisie n'était mémorisée que dans l'état de la page. En revenant à la liste, le voyageur retrouvait toutes les villes et devait choisir à nouveau sa destination, ce qui provoquait une requête supplémentaire. Il ne pouvait pas non plus partager ou enregistrer une recherche.
+- **Seule la ville pouvait être filtrée** : pour trouver un logement à son budget ou à la taille de son groupe, le voyageur devait parcourir les résultats et charger les suivants (« Voir plus de logements »), 25 par 25.
+
+Les critères de recherche sont désormais conservés dans l'URL (par exemple `/?ville=Lyon&prix=100&personnes=4&type=Maison`) : le lien « Retour aux résultats » et le bouton « Précédent » du navigateur ramènent à la recherche en cours. Trois filtres ont été ajoutés : prix maximum par nuit, nombre minimum de personnes et type de logement (cf. [Listings.jsx](./frontend/src/Listings.jsx)).
+
+Ces filtres sont appliqués par la base de données, dans la requête Mango, et non dans le navigateur : seuls les logements correspondants sont transférés.
+
+```json
+{
+  "selector": {
+    "city": "Lyon",
+    "transit_distance": { "$gt": null },
+    "price": { "$lte": 100 },
+    "capacity": { "$gte": 4 },
+    "type": "Maison"
+  },
+  "sort": [{ "city": "asc" }, { "transit_distance": "asc" }],
+  "fields": ["_id", "city", "type", "title", "host", "price", "capacity", "rating", "transit_distance"],
+  "limit": 25
+}
+```
+
+Cette requête a d'abord été testée indépendamment du *frontend*. Elle utilise l'index existant (`by_city_and_transit`) : aucun nouvel index n'est nécessaire. *CouchDB* signale toutefois que le nombre de documents examinés est élevé par rapport au nombre de résultats, car le prix, la capacité et le type sont filtrés en mémoire après le parcours de l'index. Avec environ 31 logements par ville, ce surcoût reste négligeable ; il faudrait l'indexer si le nombre de logements par ville augmentait fortement.
+
+Côté fichiers de l'application, ces fonctionnalités n'ajoutent que 2,4 ko au JavaScript (de 271,8 à 274,2 ko) et 0,1 ko au CSS.
+
+| (a)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
+| --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
+| Navigateur      | ~~0,0018~~<br>…         | ~~0,000049~~<br>…        | 0,0       | ~~0,0021~~<br>…       | ~~0,069~~<br>…      | ~~0,073~~<br>…        |
+| Serveur Web     | ~~0,0000030~~<br>…      | ~~0,0000033~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
+| Base de données | ~~0,00073~~<br>…        | ~~0,000059~~<br>…        | 0,0       | ~~0,000042~~<br>…     | 0,0                 | ~~0,00083~~<br>…      |
+
+| (b)             | cpu (Wh)                | mem (Wh)                 | disk (Wh) | network (Wh)          | screen (Wh)         | total (Wh)            |
+| --------------- | ----------------------- | ------------------------ | --------- | --------------------- | ------------------- | --------------------- |
+| Navigateur      | ~~0,0012~~<br>…         | ~~0,000048~~<br>…        | 0,0       | ~~0,0020~~<br>…       | ~~0,069~~<br>…      | ~~0,072~~<br>…        |
+| Serveur Web     | ~~0,0000028~~<br>…      | ~~0,0000032~~<br>…       | 0,0       | ~~0,0020~~<br>…       | 0,0                 | ~~0,0020~~<br>…       |
+| Base de données | ~~0,00068~~<br>…        | ~~0,000054~~<br>…        | 0,0       | ~~0,000023~~<br>…     | 0,0                 | ~~0,00075~~<br>…      |
+
+__Tab.15__ : Effet de la conservation des critères dans l'URL et des filtres supplémentaires sur la consommation énergétique, lors de la consultation de la liste des logements (premier tableau) et d'un logement (second tableau) (valeurs barrées : mesures avant l'amélioration, cf. Tab.12 et Tab.11b).
+
+<!-- TODO : compléter Tab.15 et l'analyse ci-dessous avec les valeurs du rapport GreenFrame. -->
+
+Analyse : …
+
 ## Conclusion
 
 Airbnb facilite les échanges entre voyageurs et hébergeurs et contribue à valoriser les logements existants. Cependant, il peut aussi encourager davantage de déplacements touristiques et donc augmenter son impact environnemental.

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useLocation, useNavigate } from 'react-router'
 import { DB } from './database'
 import dayjs from 'dayjs'
 import 'dayjs/locale/fr'
@@ -59,6 +59,16 @@ function Reviews({ reviews }) {
 function Listing() {
   const { id } = useParams()
   const [listing, setListing] = useState(null)
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  // Revenir à la recherche précédente (avec ses critères) plutôt qu'à la liste par défaut
+  function backToResults(event) {
+    if (location.key !== 'default') {
+      event.preventDefault()
+      navigate(-1)
+    }
+  }
 
   useEffect(() => {
     fetch(`${DB}/${encodeURIComponent(id)}`)
@@ -83,7 +93,7 @@ function Listing() {
 
   return (
     <main className="container">
-      <p className="breadcrumb"><Link to="/">← Retour aux résultats</Link></p>
+      <p className="breadcrumb"><Link to="/" onClick={backToResults}>← Retour aux résultats</Link></p>
 
       <article>
         <div className="detail-header">

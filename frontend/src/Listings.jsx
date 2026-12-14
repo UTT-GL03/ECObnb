@@ -1,18 +1,27 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { DB } from './database'
 
 const CITIES = ['Bordeaux', 'Lille', 'Lyon', 'Marseille', 'Nantes', 'Paris', 'Strasbourg', 'Troyes']
+const TYPES = ['Appartement', 'Maison', 'Studio', 'Chambre chez l’habitant']
+const MAX_PRICES = [50, 100, 150, 200]
+const CAPACITIES = [2, 4, 6, 8]
 const LIMIT = 25
 
 
-function findListings(city, bookmark) {
+function findListings({ city, maxPrice, minCapacity, type }, bookmark) {
   const everywhere = city === 'Toutes'
   return fetch(`${DB}/_find`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      selector: { ...(!everywhere && { city }), transit_distance: { $gt: null } },
+      selector: {
+        ...(!everywhere && { city }),
+        transit_distance: { $gt: null },
+        ...(maxPrice && { price: { $lte: maxPrice } }),
+        ...(minCapacity && { capacity: { $gte: minCapacity } }),
+        ...(type && { type })
+      },
       sort: everywhere ? [{ transit_distance: 'asc' }] : [{ city: 'asc' }, { transit_distance: 'asc' }],
       fields: ['_id', 'city', 'type', 'title', 'host', 'price', 'capacity', 'rating', 'transit_distance'],
       limit: LIMIT,
@@ -55,15 +64,27 @@ function ListingCard({ _id, city, type, title, host, price, capacity, rating, tr
 }
 
 function Listings() {
-  const [city, setCity] = useState('Toutes')
+  // Les critères de recherche sont conservés dans l'URL (ex. /?ville=Lyon&prix=100),
+  // ce qui permet de les retrouver au retour d'un logement et de partager une recherche.
+  const [params, setParams] = useSearchParams()
+  const filters = {
+    city: CITIES.includes(params.get('ville')) ? params.get('ville') : 'Toutes',
+    maxPrice: Number(params.get('prix')) || undefined,
+    minCapacity: Number(params.get('personnes')) || undefined,
+    type: TYPES.includes(params.get('type')) ? params.get('type') : undefined
+  }
+  const query = JSON.stringify(filters)
+
   const [listings, setListings] = useState([])
   const [bookmark, setBookmark] = useState()
   const [hasMore, setHasMore] = useState(false)
-  const currentCity = useRef(city)
+  const [loaded, setLoaded] = useState(false)
+  const currentQuery = useRef(query)
 
   function load(from) {
-    findListings(city, from).then(data => {
-      if (currentCity.current !== city) return 
+    findListings(filters, from).then(data => {
+      if (currentQuery.current !== query) return
+      setLoaded(true)
       setListings(previous => from ? [...previous, ...data.docs] : data.docs)
       setBookmark(data.bookmark)
       setHasMore(data.docs.length === LIMIT)
@@ -71,14 +92,24 @@ function Listings() {
   }
 
   useEffect(() => {
-    currentCity.current = city
+    currentQuery.current = query
+    setLoaded(false)
     setHasMore(false)
     load()
-  }, [city])
+  }, [query])
 
   function loadMore() {
-    setHasMore(false) 
+    setHasMore(false)
     load(bookmark)
+  }
+
+  function setFilter(name, value) {
+    setParams(previous => {
+      const next = new URLSearchParams(previous)
+      if (value) next.set(name, value)
+      else next.delete(name)
+      return next
+    }, { replace: true })
   }
 
   return (
@@ -86,11 +117,30 @@ function Listings() {
       <h2>Logements disponibles <small>({listings.length} affichés, les plus proches des transports)</small></h2>
       <div className="city-filters">
         {['Toutes', ...CITIES].map(c => (
-          <button key={c} className={city === c ? 'active' : ''} onClick={() => setCity(c)}>
+          <button key={c} className={filters.city === c ? 'active' : ''}
+            onClick={() => setFilter('ville', c === 'Toutes' ? '' : c)}>
             {c}
           </button>
         ))}
       </div>
+      <div className="criteria-filters">
+        <select aria-label="Prix maximum" value={filters.maxPrice || ''}
+          onChange={e => setFilter('prix', e.target.value)}>
+          <option value="">Tous les prix</option>
+          {MAX_PRICES.map(p => <option key={p} value={p}>Jusqu'à {p} €/nuit</option>)}
+        </select>
+        <select aria-label="Nombre de personnes" value={filters.minCapacity || ''}
+          onChange={e => setFilter('personnes', e.target.value)}>
+          <option value="">Toutes capacités</option>
+          {CAPACITIES.map(c => <option key={c} value={c}>{c} pers. ou plus</option>)}
+        </select>
+        <select aria-label="Type de logement" value={filters.type || ''}
+          onChange={e => setFilter('type', e.target.value)}>
+          <option value="">Tous les types</option>
+          {TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+        </select>
+      </div>
+      {loaded && listings.length === 0 && <p><em>Aucun logement ne correspond à ces critères.</em></p>}
       <div className="listings-grid">
         {listings.map(l => <ListingCard key={l._id} {...l} />)}
       </div>
